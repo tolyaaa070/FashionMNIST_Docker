@@ -1,0 +1,26 @@
+version: '3.9'
+
+services:
+  fashion:
+    build: .
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+    environment:
+      UVICORN_WORKERS: 2
+
+    healthcheck:
+      test: [ "CMD" , "curl" , "-f" , "http://localhost:8000/docs" ]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+
+  nginx:
+    build: ./fashion_app/nginx
+    ports:
+      - "80:80"
+    volumes:
+      - static_volume:/app/static
+      - media_volume:/app/media
+    depends_on:
+      - fashion_app
